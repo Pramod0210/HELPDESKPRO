@@ -24,6 +24,7 @@ QDRANT_HOST = (
 )
 
 QDRANT_PORT = int(os.getenv("QDRANT_PORT", 6333))
+QDRANT_COLLECTION = "helpdesk_documents"
 
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 

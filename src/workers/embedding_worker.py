@@ -5,7 +5,7 @@ from src.ingestion.embeddings import store_embeddings
 from src.db.session import SessionLocal
 from src.db.models import Document
 
-@celery_app.task
+@celery_app.task(name="src.workers.embedding_worker.process_document")
 def process_document(document_id: str, file_path: str):
     db = SessionLocal()
 

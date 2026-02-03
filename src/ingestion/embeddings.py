@@ -1,7 +1,7 @@
 from qdrant_client import QdrantClient
-from qdrant_client.models import VectorParams, Distance
+from qdrant_client.models import VectorParams, Distance, PointStruct
 from openai import OpenAI
-from app.core.config import (
+from src.core.config import (
     OPENAI_API_KEY,
     EMBEDDING_MODEL,
     QDRANT_HOST,
@@ -34,17 +34,19 @@ def store_embeddings(chunks: list[str], metadata: dict):
     embeddings = embed_texts(chunks)
     ensure_collection(len(embeddings[0]))
 
-    qdrant.upload_points(
+    points = [
+        PointStruct(
+            id=i,
+            vector=embeddings[i],
+            payload={
+                "text": chunks[i],
+                **metadata,
+            },
+        )
+        for i in range(len(chunks))
+    ]
+
+    qdrant.upsert(
         collection_name=QDRANT_COLLECTION,
-        points=[
-            {
-                "id": i,
-                "vector": embeddings[i],
-                "payload": {
-                    "text": chunks[i],
-                    **metadata,
-                },
-            }
-            for i in range(len(chunks))
-        ],
+        points=points,
     )

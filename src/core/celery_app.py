@@ -7,4 +7,5 @@ celery_app = Celery(
     backend=REDIS_URL,
 )
 
-celery_app.autodiscover_tasks(["app.workers"])
+# celery_app.autodiscover_tasks(["src.workers"])
+import src.workers.embedding_worker
