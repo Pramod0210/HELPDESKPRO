@@ -23,12 +23,38 @@ def ensure_collection(vector_size: int):
             ),
         )
 
-def embed_texts(texts: list[str]) -> list[list[float]]:
+# def embed_texts(texts: list[str]) -> list[list[float]]:
+#     response = client.embeddings.create(
+#         model=EMBEDDING_MODEL,
+#         input=texts,
+#     )
+#     return [d.embedding for d in response.data]
+
+def embed_texts(chunks: list) -> list[list[float]]:
+    valid_chunks = []
+
+    for c in chunks:
+        if isinstance(c, str):
+            text = c.strip()
+        elif isinstance(c, dict) and "text" in c:
+            text = str(c["text"]).strip()
+        else:
+            continue
+
+        if text:
+            valid_chunks.append(text)
+
+    if not valid_chunks:
+        raise ValueError("No valid text chunks to embed")
+
     response = client.embeddings.create(
         model=EMBEDDING_MODEL,
-        input=texts,
+        input=valid_chunks,
     )
+
     return [d.embedding for d in response.data]
+
+
 
 def store_embeddings(chunks: list[str], metadata: dict):
     embeddings = embed_texts(chunks)

@@ -1,0 +1,14 @@
+[
+  {
+    "question": "What is procedural memory?",
+    "ground_truth": "Procedural memory is a type of long-term memory that stores how to perform tasks and skills."
+  },
+  {
+    "question": "What are the modules in the MemP framework?",
+    "ground_truth": "The MemP framework consists of Build, Retrieve, and Update modules."
+  },
+  {
+    "question": "What is episodic memory?",
+    "ground_truth": "Episodic memory stores personal experiences and specific events."
+  }
+]

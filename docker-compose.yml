@@ -10,6 +10,8 @@ services:
       - .env
     environment:
       IS_DOCKER: "true"
+    volumes:
+      - uploaded_docs:/app/uploaded_docs
     depends_on:
       - postgres
       - redis
@@ -19,11 +21,13 @@ services:
   worker:
     build: .
     container_name: helpdeskpro-worker
-    command: celery -A app.core.celery_app worker --loglevel=info
+    command: celery -A src.core.celery_app worker --loglevel=info
     env_file:
       - .env
     environment:
       IS_DOCKER: "true"
+    volumes:
+      - uploaded_docs:/app/uploaded_docs
     depends_on:
       - redis
       - postgres
@@ -50,7 +54,7 @@ services:
     restart: unless-stopped
 
   qdrant:
-    image: qdrant/qdrant:v1.8.4
+    image: qdrant/qdrant:v1.16.0
     container_name: helpdeskpro-qdrant
     ports:
       - "6333:6333"
@@ -59,12 +63,13 @@ services:
     restart: unless-stopped
 
   ui:
-    image: streamlit/streamlit
+    build: .
     container_name: helpdeskpro-ui
     env_file:
       - .env
     environment:
       IS_DOCKER: "true"
+      API_BASE_URL: http://api:8000
     volumes:
       - ./ui:/ui
     command: streamlit run /ui/streamlit_app.py --server.port 8501 --server.address 0.0.0.0
@@ -77,3 +82,4 @@ services:
 volumes:
   postgres_data:
   qdrant_data:
+  uploaded_docs:
