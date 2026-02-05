@@ -34,15 +34,6 @@ It is designed to run both locally and via Docker with the same codebase.
 
 ---
 
-##  High-Level Architecture
-
-User → Streamlit UI → FastAPI API
-│
-├─ PostgreSQL (metadata, chat, feedback)
-├─ Redis (task broker)
-├─ Celery Worker (ingestion)
-└─ Qdrant (vector search)
-
 ## Environment Configuration
 
 Create a `.env` file at project root.
@@ -91,7 +82,7 @@ streamlit run ui/streamlit_app.py
 ```
 ## Access
 
-API → http://localhost:8000
+API → http://0.0.0.0:8000
 
 UI → http://0.0.0.0:8501
 
