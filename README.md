@@ -96,3 +96,25 @@ docker compose down -v
 docker compose build --no-cache
 docker compose up
 ```
+
+## Architecture
+┌─────────────┐     ┌──────────────┐     ┌─────────────┐
+│  Streamlit  │────▶│   FastAPI    │────▶│  PostgreSQL │
+│     UI      │     │   Backend    │     │             │
+└─────────────┘     └──────────────┘     └─────────────┘
+                           │
+                           ├──────────────▶┌─────────────┐
+                           │               │   Qdrant    │
+                           │               │  Vector DB  │
+                           │               └─────────────┘
+                           │
+                           ├──────────────▶┌─────────────┐
+                           │               │    Redis    │
+                           │               │             │
+                           │               └─────────────┘
+                           │
+                           ▼
+                    ┌──────────────┐
+                    │    Celery    │
+                    │   Workers    │
+                    └──────────────┘
