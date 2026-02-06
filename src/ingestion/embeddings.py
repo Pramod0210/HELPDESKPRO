@@ -23,12 +23,6 @@ def ensure_collection(vector_size: int):
             ),
         )
 
-# def embed_texts(texts: list[str]) -> list[list[float]]:
-#     response = client.embeddings.create(
-#         model=EMBEDDING_MODEL,
-#         input=texts,
-#     )
-#     return [d.embedding for d in response.data]
 
 def embed_texts(chunks: list) -> list[list[float]]:
     valid_chunks = []

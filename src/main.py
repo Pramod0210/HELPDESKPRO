@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from src.db.session import engine
 from src.db.models import Base
 
-# Routers (will be implemented in later steps)
+# Routers
 from src.api.routes import documents, chat, feedback
 
 Base.metadata.create_all(bind=engine)

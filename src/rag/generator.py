@@ -5,9 +5,7 @@ client = OpenAI(api_key=OPENAI_API_KEY)
 
 
 def _extract_text_from_chunk(chunk) -> str:
-    """Try to extract a text string from a chunk which may be a str, dict,
-    or arbitrary object. Returns empty string when no usable text is found.
-    """
+
     if isinstance(chunk, str):
         return chunk
 
@@ -22,7 +20,6 @@ def _extract_text_from_chunk(chunk) -> str:
             if isinstance(v, str):
                 return v
 
-    # Last resort: try attribute access
     for attr in ("text", "content", "page_content"):
         if hasattr(chunk, attr):
             v = getattr(chunk, attr)
@@ -33,7 +30,6 @@ def _extract_text_from_chunk(chunk) -> str:
 
 
 def generate_answer(question: str, chunks: list) -> str:
-    # Defensive check: normalize chunks to strings and filter short/empty ones
     extracted = [_extract_text_from_chunk(c) for c in (chunks or [])]
     clean_chunks = [c.strip() for c in extracted if isinstance(c, str) and c.strip() and len(c.strip()) >= 20]
 

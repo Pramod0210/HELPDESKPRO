@@ -1,8 +1,8 @@
 # Workflow Design – HelpDeskPro
 
-## State Machine Diagrams
+## `State Machine Diagrams`
 
-## `Document Ingestion Workflow/`
+### Document Ingestion Workflow
 
                     ┌──────────────────┐
                     │   User Upload    │
@@ -73,3 +73,128 @@
        │  Status:       │
        │  COMPLETED     │
        └────────────────┘
+
+
+### RAG Query Workflow
+
+
+                    ┌──────────────────┐
+                    │  User Query      │
+                    │  (Text Input)    │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │  Create/Load     │
+                    │  Thread          │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │  Load Previous   │
+                    │  Messages        │
+                    │                  │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │  Generate Query  │
+                    │  Embedding       │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │  Search Qdrant   │
+                    │  (Top-K=5)       │
+                    └────────┬─────────┘
+                             │
+                ┌────────────┴────────────┐
+                │                         │
+                ▼                         ▼
+       ┌────────────────┐      ┌─────────────────┐
+       │  Results >     │      │  Fallback to    │
+       │  Threshold     │      │  External Search│
+       └────────┬───────┘      └────────┬────────┘
+                │                       │
+                └───────────┬───────────┘
+                            │
+                            ▼
+                   ┌────────────────┐
+                   │  Retrieve      │
+                   │  Chunk Text    │
+                   │  from DB       │
+                   └────────┬───────┘
+                            │
+                            ▼
+                   ┌────────────────┐
+                   │  Build Context │
+                   │  + History     │
+                   └────────┬───────┘
+                            │
+                            ▼
+                   ┌────────────────┐
+                   │  Call LLM      │
+                   │  (OpenAI)      │
+                   └────────┬───────┘
+                            │
+                            ▼
+                   ┌────────────────┐
+                   │  Store Query   │
+                   │  & Response    │
+                   └────────┬───────┘
+                            │
+                            ▼
+                   ┌────────────────┐
+                   │  Return to     │
+                   │  User          │
+                   └────────────────┘
+
+
+### Feedback & Escalation Workflow
+
+                    ┌──────────────────┐
+                    │  User Provides   │
+                    │  Feedback        │
+                    └────────┬─────────┘
+                             │
+                             ▼
+                    ┌──────────────────┐
+                    │  Store Feedback  │
+                    │  in Database     │
+                    └────────┬─────────┘
+                             │
+                ┌────────────┴────────────┐
+                │                         │
+                ▼                         ▼
+       ┌────────────────┐      ┌─────────────────┐
+       │  HELPFUL?      │      │  NOT_HELPFUL?   │
+       │  Done          │      │                 │
+       └────────────────┘      └────────┬────────┘
+                                        │
+                                        ▼
+                               ┌────────────────┐
+                               │  Trigger Celery│
+                               │  Escalation    │
+                               │  Task          │
+                               └────────┬───────┘
+                                        │
+                                        ▼
+                               ┌────────────────┐
+                               │  Prepare       │
+                               │  Escalation    │
+                               │  Data          │
+                               └────────┬───────┘
+                                        │
+                                        ▼
+                               ┌────────────────┐
+                               │  Call External │
+                               │  Escalation API│
+                               └────────┬───────┘
+                                        │
+                           ┌────────────┴────────────┐
+                           │                         │
+                           ▼                         ▼
+                  ┌────────────────┐      ┌─────────────────┐
+                  │  Success?      │      │  Failure?       │
+                  │  Mark Escalated│      │  Retry/Log      │
+                  └────────────────┘      └─────────────────┘

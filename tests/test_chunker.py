@@ -9,7 +9,6 @@ def test_chunk_text_basic():
     assert isinstance(chunks, list)
     assert len(chunks) >= 1
 
-    # Each chunk must expose text content
     for chunk in chunks:
         if isinstance(chunk, str):
             assert chunk.strip() != ""
