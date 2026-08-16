@@ -1,11 +1,11 @@
 [build-system]
-requires = ["setuptools>=68"]         # PEP 660 editable support ke liye naya setuptools
+requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "HelpDesk-assistant"
+name = "helpdeskpro"
 version = "0.1.0"
-description = "Assistant to provide details for user query"
+description = "AI helpdesk assistant: async document ingestion and grounded RAG answering"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
@@ -14,13 +14,9 @@ dependencies = [
     "streamlit",
 ]
 
-# Optional: authors, license
 authors = [{ name = "Pramod Kumar" }]
-license = { text = "Proprietary" }
-
-[project.scripts]
-HELPDESKPRO = "HELPDESKPRO.cli:main"
+license = { text = "MIT" }
 
 [tool.setuptools.packages.find]
-where = ["src"]
-include = ["HELPDESKPRO*"]
+where = ["."]
+include = ["src*"]

@@ -22,8 +22,8 @@ HelpDeskPro/
 ├── pyproject.toml          # Package metadata
 ├── .env                    # Environment configuration
 ├── README.md               # Setup & usage instructions
-├── PROJECT_STRUCTURE.md    # This document
-└── WORKFLOW_DESIGN.md      # System workflows & schemas
+├── Project_Structure.md    # This document
+└── Workflow_Design.md      # System workflows & schemas
 ```
 
 ---
@@ -37,9 +37,8 @@ src/
 ├── db/
 ├── ingestion/
 ├── rag/
-├── workers/
-├── evaluation/
-└── utils/
+├── services/
+└── workers/
 ```
 
 ---
@@ -57,11 +56,10 @@ src/
 Handles all HTTP requests and responses.
 ```
 api/
-├── routes/
-│   ├── documents.py
-│   ├── chat.py
-│   └── feedback.py
-└── schemas.py
+└── routes/
+    ├── documents.py
+    ├── chat.py
+    └── feedback.py
 ```
 
 ### `routes/`
@@ -76,9 +74,8 @@ api/
 - **feedback.py**
   - Collect user feedback on answers
 
-### `schemas.py`
-- Pydantic request/response models
-- API contract enforcement
+Request models are declared inline as Pydantic classes in each route module
+(`ChatRequest`, `FeedbackRequest`), keeping the contract next to its handler.
 
 ---
 
@@ -86,7 +83,8 @@ api/
 ```
 core/
 ├── config.py
-└── celery_app.py
+├── celery_app.py
+└── logging.py
 ```
 
 ### `config.py`
@@ -106,19 +104,24 @@ core/
 db/
 ├── models.py
 ├── session.py
-└── migrations/
+└── crud.py
 ```
 
 ### `models.py`
 - SQLAlchemy models:
   - Document
-  - Thread
+  - ConversationThread
   - Message
   - Feedback
+  - Escalation
 
 ### `session.py`
 - Database session factory
 - Engine initialization
+
+### `crud.py`
+- Thread get-or-create helpers
+- Message persistence
 
 ---
 
@@ -148,7 +151,8 @@ ingestion/
 ```
 rag/
 ├── retriever.py
-└── generator.py
+├── generator.py
+└── prompts.py
 ```
 
 ### `retriever.py`
@@ -166,7 +170,8 @@ rag/
 ## `src/workers/` – Background Jobs
 ```
 workers/
-└── embedding_worker.py
+├── embedding_worker.py
+└── escalation_worker.py
 ```
 
 ### `embedding_worker.py`
@@ -180,10 +185,11 @@ workers/
 
 ---
 
-## `src/evaluation/` – RAG Evaluation
+## `evaluation/` – RAG Evaluation (project root)
 ```
 evaluation/
-└── ragas_eval.py
+├── ragas_eval.py
+└── sample_eval_data.json
 ```
 
 ### `ragas_eval.py`
@@ -194,11 +200,19 @@ evaluation/
 
 ---
 
-## `src/utils/`
+## `src/services/` – External Integrations
+```
+services/
+├── enterprise_search.py
+└── expert_escalation.py
+```
 
-- Shared helpers
-- Logging utilities
-- Reusable functions
+### `enterprise_search.py`
+- Fallback response when the knowledge base has no match
+
+### `expert_escalation.py`
+- Dispatches escalated queries to the expert review queue
+- Currently a stub standing in for a ticketing integration
 
 ---
 

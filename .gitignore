@@ -12,3 +12,10 @@ myvenv
 .env
 uploaded_docs
 
+# Test & coverage artifacts
+.pytest_cache/
+.coverage
+htmlcov/
+
+# OS
+.DS_Store
